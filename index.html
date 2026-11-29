@@ -1,13 +1,8 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><!-- copyright 0xmsr -->
 <title>FRSIS</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: kolom tunggal 640px, gaya pixel 8-bit. Semua sudut kotak, garis 3px, bayangan keras tanpa blur. Terang: hijau layar Game Boy. Gelap: biru malam dengan sian. */
 :root{
   --bg:#CADC9F; --surface:#E6F0C8; --surface2:#B5CC84; --ink:#1B2E12; --muted:#44582F; --line:#1B2E12;
   --accent:#306230; --on-accent:#E6F0C8; --accent-soft:#B5CC84;
@@ -164,6 +159,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rutebtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--line)}
 .rutebtn.empty-r{background:var(--surface);color:var(--ink);border-style:dashed;box-shadow:none;align-items:center;justify-content:center;font-weight:600;min-height:50px}
 .rutebtn .rt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:16px}
+.rt2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.rth{flex:0 0 auto;position:relative;width:72px;height:72px;border:3px solid var(--line);overflow:hidden;background:var(--surface2);cursor:zoom-in;padding:0;display:block}
+.rth img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.rth b{position:absolute;right:0;bottom:0;background:var(--ink);color:var(--surface);font-size:12px;padding:0 4px;line-height:16px}
+.imp-row .rth{width:56px;height:56px}
 .rbar{display:block;flex:0 0 auto;height:14px;border:3px solid var(--line);background:var(--surface2)}
 .rbar i{display:block;height:100%;background:var(--accent)}
 .rutebtn .rbar{background:var(--accent);border-color:var(--on-accent)}
@@ -193,9 +193,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (max-width:360px){.row2,.sheet-actions,.grid-actions{grid-template-columns:1fr}}
 @media (max-width:400px){.thumb{flex-basis:78px;width:78px;height:78px}.sort{max-width:36%}.brand{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-</style>
-</head>
-<body>
+</style></head><body>
+
 <div class="wrap">
   <header class="top">
     <div class="hrow">
@@ -226,6 +225,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <div class="toast" id="toast" hidden></div>
 
 <script>
+// copyright 0xmsr
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
@@ -233,7 +233,6 @@ button,input,select,textarea{font:inherit;color:inherit}
   var lines = function(s){ return String(s||'').split('\n').map(function(x){return x.trim();}).filter(Boolean); };
   var state = { places:[], area:'Semua', q:'', loaded:false, draft:null, memoryOnly:false };
 
-  /* ---------- Penyimpanan (IndexedDB) ---------- */
   var db=null;
   function reqP(r){ return new Promise(function(res,rej){ r.onsuccess=function(){res(r.result);}; r.onerror=function(){rej(r.error);}; }); }
   function openDB(){
@@ -271,7 +270,6 @@ button,input,select,textarea{font:inherit;color:inherit}
     });
   }
 
-  /* ---------- Util ---------- */
   var toastTimer;
   function toast(msg){ var t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.hidden=true;},2600); }
   function copy(text,okMsg){
@@ -304,7 +302,6 @@ button,input,select,textarea{font:inherit;color:inherit}
   }
   var HOUSE='<svg width="33" height="27" viewBox="0 0 11 9" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1"/><rect x="4" y="1" width="3" height="1"/><rect x="3" y="2" width="5" height="1"/><rect x="2" y="3" width="7" height="1"/><rect x="1" y="4" width="9" height="1"/><rect x="0" y="5" width="11" height="1"/><rect x="1" y="6" width="9" height="1"/><rect x="1" y="7" width="3" height="1"/><rect x="7" y="7" width="3" height="1"/><rect x="1" y="8" width="3" height="1"/><rect x="7" y="8" width="3" height="1"/></svg>';
 
-  /* ---------- Render ---------- */
   function haystack(p){ return [p.nama,p.alamat,p.area,p.ciri,p.patokan,p.arah,p.catatan,(p.tags||[]).join(' ')].join(' ').toLowerCase(); }
   function renderAreas(){
     var map={}; state.places.forEach(function(p){ var a=(p.area||'').trim(); if(a) map[a]=(map[a]||0)+1; });
@@ -356,7 +353,6 @@ button,input,select,textarea{font:inherit;color:inherit}
     $('tagline').textContent = n ? n+' alamat tersimpan'+(k?' di '+k+' area':'') : 'Catatan alamat, foto rumah, dan petunjuk arah untuk kurir';
   }
 
-  /* ---------- Lembar ---------- */
   function openSheet(html){ $('sheet').innerHTML=html; $('overlay').hidden=false; $('sheet').scrollTop=0; }
   function closeSheet(){ $('overlay').hidden=true; $('sheet').innerHTML=''; state.draft=null; try{ if(dict&&dictOn) dict.stop().catch(function(){}); }catch(e){} }
 
@@ -415,7 +411,6 @@ button,input,select,textarea{font:inherit;color:inherit}
     '</form>';
   }
 
-  /* ---------- Impor J&T ---------- */
   var FIELDS=[['nama','Nama penerima'],['alamat','Alamat'],['telp','No. HP'],['area','Area atau kota'],['catatan','Catatan']];
   var ST={baru:['ok','Baru'],ada:['no','Sudah tersimpan'],kurang:['bad','Alamat kosong']};
   var imp=null, xlsxP=null;
@@ -426,7 +421,6 @@ button,input,select,textarea{font:inherit;color:inherit}
     if(d.indexOf('+62')===0) d='0'+d.slice(3); else if(d.indexOf('62')===0 && d.length>=11) d='0'+d.slice(2);
     return d;
   }
-  /* resi dan COD dikenali hanya supaya kolomnya tidak salah terbaca; nilainya tidak disimpan */
   function fieldFor(label){
     var n=String(label==null?'':label).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
     if(!n) return null;
@@ -701,7 +695,6 @@ button,input,select,textarea{font:inherit;color:inherit}
     toast('Impor selesai: '+nNew+' baru, '+nMerge+' diperbarui');
   }
 
-  /* ---------- Fitur AI (kemampuan "sample"; hanya aktif di halaman online) ---------- */
   var ai=null, aiToolsOn=false, aiImg=false, aiCtl=null, aiBusy=false, aiTurns=[];
   function initAI(){
     try{
@@ -865,7 +858,6 @@ button,input,select,textarea{font:inherit;color:inherit}
     upd(); t.addEventListener('input',upd);
   }
 
-  /* ---------- Urutan, cadangan, dan salin petunjuk ---------- */
   var sortKey='baru', dl=null;
   try{ sortKey=localStorage.getItem('frsis.sort')||'baru'; }catch(e){}
   function sorter(){
@@ -917,7 +909,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   }
   function saveBackup(){
     if(!state.places.length){ toast('Belum ada alamat untuk dicadangkan.'); return; }
-    var json=JSON.stringify({app:'frsis',versi:1,dibuat:new Date().toISOString(),places:state.places});
+    var json=JSON.stringify({app:'frsis',versi:1,dibuat:new Date().toISOString(),places:state.places,riwayat:state.riwayat});
     var name='frsis-cadangan-'+new Date().toISOString().slice(0,10)+'.json';
     var mark=function(){ try{ localStorage.setItem('frsis.lastBackup',String(Date.now())); }catch(e){} toast('Cadangan disimpan'); };
     if(dl){
@@ -947,18 +939,27 @@ button,input,select,textarea{font:inherit;color:inherit}
       if(cur){ if(c.updated>(cur.updated||0)){ Object.assign(cur,c); saves.push(cur); upd++; } else skip++; }
       else { state.places.push(c); saves.push(c); add++; }
     });
+    if(d&&Array.isArray(d.riwayat)){
+      var nn=function(v){ return Math.max(0,Math.min(100000,parseInt(v,10)||0)); };
+      d.riwayat.slice(0,120).forEach(function(e){
+        if(!e||typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return;
+        if(state.riwayat.some(function(h){ return h.date===e.date; })) return;
+        var al={}; if(e.alasan&&typeof e.alasan==='object') Object.keys(e.alasan).slice(0,10).forEach(function(k){ al[k.slice(0,40)]=nn(e.alasan[k]); });
+        state.riwayat.push({date:e.date,total:nn(e.total),done:nn(e.done),skip:nn(e.skip),alasan:al});
+      });
+      state.riwayat.sort(function(a,b){ return a.date<b.date?1:-1; }); state.riwayat=state.riwayat.slice(0,60); saveRiwayat();
+    }
     Promise.all(saves.map(putPlace));
     closeSheet(); render();
     toast('Dipulihkan: '+add+' baru, '+upd+' diperbarui, '+skip+' dilewati');
   }
   var dupArmed=null;
 
-  /* ---------- Agen lokal: perintah yang jalan di perangkat, tanpa internet ---------- */
   var STOP={alamat:1,rumah:1,paket:1,milik:1,punya:1,si:1,yang:1,di:1,ke:1,untuk:1,atas:1,nama:1,tolong:1,dong:1,ya:1,saya:1,tempat:1};
   var HELP_TEXT='Perintah yang saya pahami (jalan di perangkat, tanpa internet):\n'+
     '- cari <kata>\n- berapa alamat di <area>\n- tampilkan area <nama>, atau: semua area\n'+
     '- alamat mana yang belum lengkap\n- kelompokkan per area\n- catat <nama> sudah diantar\n'+
-    '- salin petunjuk <nama>\n- tambah alamat <nama>, <alamat>\n- rute hari ini, berikutnya, tambah <nama> ke rute\n- yang segera tutup\n- cadangkan';
+    '- salin petunjuk <nama>\n- tambah alamat <nama>, <alamat>\n- rute hari ini, berikutnya, tambah <nama> ke rute\n- yang segera tutup\n- riwayat\n- cadangkan';
   function tok(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean); }
   function findPlaces(q){
     var t=tok(q).filter(function(w){ return !STOP[w]; });
@@ -1024,6 +1025,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   function localAgent(text){
     var raw=String(text).trim(), low=raw.toLowerCase().replace(/[?!.]+$/,'').trim(), m, r;
     if(/^(bantuan|help|menu|apa saja|bisa apa)/.test(low)) return {reply:HELP_TEXT};
+    if(/^(riwayat|statistik|rekap minggu)/.test(low)) return {reply:riwayatText(),after:function(){ openSheet(riwayatSheet()); }};
     if(/^(cadangkan|backup|simpan cadangan)/.test(low)) return {reply:'Membuka penyimpanan cadangan…',after:function(){ saveBackup(); }};
     if(/\b(hapus|delete|kosongkan|buang)\b/.test(low)) return {reply:'Saya tidak menghapus data. Untuk menghapus, buka alamat lalu ketuk Ubah dan Hapus alamat.'};
     if(/^(?:buka |lihat |tampilkan )?(?:rute|antrian)(?: hari ini)?$/.test(low)) return {reply:'Membuka rute hari ini.',after:function(){ openSheet(ruteSheet()); }};
@@ -1115,20 +1117,44 @@ button,input,select,textarea{font:inherit;color:inherit}
     if(e.key==='Enter' && !e.shiftKey && e.target && e.target.id==='ai-in'){ e.preventDefault(); agentSend(e.target.value); }
   });
 
-  /* ---------- Rute hari ini, tanda khusus, dikte ---------- */
   var TAGS=['Ada anjing','Gang sempit','Motor saja','Titip satpam','Hubungi dulu','Ruko atau toko','Lantai atas','Pagar terkunci'];
   function today(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   state.rute={date:today(),items:[]};
   var ruteClearArmed=false;
-  function ensureToday(){ if(state.rute.date!==today()) state.rute={date:today(),items:[]}; }
+  state.riwayat=[];
+  var REASONS=['Penerima tidak ada','Alamat tidak ditemukan','Ditolak penerima','Telepon tidak aktif','Toko/rumah tutup','Lainnya'];
+  function saveRiwayat(){
+    if(!db) return;
+    try{ reqP(store('meta','readwrite').put(state.riwayat,'riwayat')).catch(function(){}); }catch(e){}
+  }
+  function archiveRute(r){
+    if(!r||!r.date||!Array.isArray(r.items)||!r.items.length) return;
+    var e={date:r.date,total:r.items.length,done:0,skip:0,alasan:{}};
+    r.items.forEach(function(x){
+      if(x.s==='done') e.done++;
+      else if(x.s==='skip'){ e.skip++; var a=x.alasan||'Tanpa alasan'; e.alasan[a]=(e.alasan[a]||0)+1; }
+    });
+    state.riwayat=state.riwayat.filter(function(h){ return h.date!==e.date; });
+    state.riwayat.unshift(e);
+    state.riwayat.sort(function(a,b){ return a.date<b.date?1:-1; });
+    state.riwayat=state.riwayat.slice(0,60);
+    saveRiwayat();
+  }
+  function ensureToday(){ if(state.rute.date!==today()){ archiveRute(state.rute); state.rute={date:today(),items:[]}; } }
   function saveRute(){
     if(!db) return;
     try{ reqP(store('meta','readwrite').put(state.rute,'rute')).catch(function(){}); }catch(e){}
   }
   function loadRute(){
     if(!db) return Promise.resolve();
-    return reqP(store('meta','readonly').get('rute')).then(function(r){
-      if(r && r.date===today() && Array.isArray(r.items)) state.rute=r;
+    return reqP(store('meta','readonly').get('riwayat')).then(function(h){
+      if(Array.isArray(h)) state.riwayat=h.filter(function(e){ return e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date); });
+      return reqP(store('meta','readonly').get('rute'));
+    }).then(function(r){
+      if(r && Array.isArray(r.items)){
+        if(r.date===today()) state.rute=r;
+        else { archiveRute(r); saveRute(); }
+      }
     }).catch(function(){});
   }
   function ruteItems(){
@@ -1148,7 +1174,48 @@ button,input,select,textarea{font:inherit;color:inherit}
     if(n){ saveRute(); renderRute(); }
     return n;
   }
-  function ruteSetStatus(id,s){ ruteItems().forEach(function(x){ if(x.id===id) x.s=s; }); saveRute(); renderRute(); }
+  function ruteSetStatus(id,s,why){ ruteItems().forEach(function(x){ if(x.id===id){ x.s=s; if(s==='skip'&&why) x.alasan=why; else delete x.alasan; } }); saveRute(); renderRute(); }
+  function thumbBtn(p){
+    if(!(p.foto&&p.foto.length)) return '';
+    return '<button type="button" class="rth" data-act="zoom" data-id="'+p.id+'" data-i="0" aria-label="Perbesar foto '+esc(p.nama)+'"><img src="'+p.foto[0]+'" alt="">'+(p.foto.length>1?'<b>+'+(p.foto.length-1)+'</b>':'')+'</button>';
+  }
+  function skipSheet(id){
+    var p=byId(id); if(!p) return ruteSheet();
+    var h='<h2>Kenapa dilewati?</h2><p class="sub">'+esc(p.nama)+'. Alasan dicatat di rekap dan riwayat.</p><div class="grid-actions">';
+    REASONS.forEach(function(r,i){ h+='<button class="btn" type="button" data-act="ruteskipgo" data-id="'+p.id+'" data-i="'+i+'">'+esc(r)+'</button>'; });
+    h+='</div><button class="btn small block" type="button" data-act="ruteskipgo" data-id="'+p.id+'" data-i="-1">Tanpa alasan</button>';
+    h+='<button class="btn block" type="button" data-act="ruteback">Kembali</button>';
+    return h;
+  }
+  function riwayatText(){
+    var all=state.riwayat.slice(), s=ruteStat();
+    if(s.total) all.unshift({date:today(),total:s.total,done:s.done,skip:s.skip,alasan:{}});
+    if(!all.length) return 'Belum ada riwayat. Riwayat tersimpan otomatis dari rute harian.';
+    return all.slice(0,7).map(function(e){ return e.date+': '+e.done+' selesai dari '+e.total+(e.skip?', '+e.skip+' dilewati':''); }).join('\n');
+  }
+  function riwayatSheet(){
+    var s=ruteStat(), rows=state.riwayat.slice();
+    var live=s.total?{date:today(),total:s.total,done:s.done,skip:s.skip,alasan:{},live:1}:null;
+    if(live){
+      ruteItems().forEach(function(x){ if(x.s==='skip'){ var a=x.alasan||'Tanpa alasan'; live.alasan[a]=(live.alasan[a]||0)+1; } });
+      rows.unshift(live);
+    }
+    var h='<h2>Riwayat antar</h2><p class="sub">Ringkasan rute tiap hari, tersimpan di perangkat ini.</p>';
+    if(!rows.length){
+      h+='<div class="empty"><h2>Belum ada riwayat</h2><p>Susun rute dan tandai paket selesai. Besok ringkasan hari ini muncul di sini.</p></div>';
+    } else {
+      var w=rows.slice(0,7), td=0, tt=0; w.forEach(function(e){ td+=e.done; tt+=e.total; });
+      h+='<div class="bk"><span><b>'+td+'</b> selesai dari <b>'+tt+'</b> paket</span><span class="addr">'+w.length+' hari terakhir</span></div>';
+      h+='<div class="rlist">'+rows.map(function(e){
+        var d=new Date(e.date+'T00:00:00'), lbl=isNaN(d)?e.date:d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+        var pct=e.total?Math.round((e.done+e.skip)/e.total*100):0;
+        var ch=Object.keys(e.alasan||{}).map(function(k){ return '<span class="chip no">'+esc(k)+' '+e.alasan[k]+'</span>'; }).join('');
+        return '<div class="ritem"><div class="rt2"><b>'+esc(lbl)+(e.live?' (hari ini)':'')+'</b><span>'+e.done+'/'+e.total+' selesai</span></div><span class="rbar"><i style="width:'+pct+'%"></i></span>'+(ch?'<span class="row">'+ch+'</span>':'')+'</div>';
+      }).join('')+'</div>';
+    }
+    h+='<button class="btn block" type="button" data-act="ruteback">Kembali</button>';
+    return h;
+  }
   function ruteMove(id,dir){
     var it=ruteItems(), i=-1; it.forEach(function(x,k){ if(x.id===id) i=k; });
     var j=i+dir; if(i<0||j<0||j>=it.length) return;
@@ -1171,7 +1238,6 @@ button,input,select,textarea{font:inherit;color:inherit}
   }
   function doVisit(p){ p.kunjungan=(p.kunjungan||0)+1; p.lastVisit=Date.now(); putPlace(p); }
 
-  /* ---------- Jam bisa antar ---------- */
   function hm(v){ var m=/^(\d{2}):(\d{2})$/.exec(v||''); return m?(+m[1]*60+(+m[2])):null; }
   function nowMin(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
   function winText(p){ var a=p.dari, b=p.sampai; if(a&&b) return a+'-'+b; if(b) return 'sampai '+b; if(a) return 'mulai '+a; return ''; }
@@ -1202,7 +1268,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   }
   function ruteRekap(){
     var it=ruteItems(), s=ruteStat();
-    var g=function(st){ return it.filter(function(x){ return x.s===st; }).map(function(x){ var p=byId(x.id); return '- '+p.nama+(p.area?' ('+p.area+')':''); }).join('\n'); };
+    var g=function(st){ return it.filter(function(x){ return x.s===st; }).map(function(x){ var p=byId(x.id); return '- '+p.nama+(p.area?' ('+p.area+')':'')+(x.s==='skip'&&x.alasan?' - '+x.alasan:''); }).join('\n'); };
     var t='REKAP RUTE\n'+new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'\n\nTotal '+s.total+'\nSelesai '+s.done+'\nDilewati '+s.skip+'\nBelum '+s.todo;
     var d=g('done'), k=g('skip'), b=g('todo');
     if(d) t+='\n\nSelesai:\n'+d;
@@ -1231,8 +1297,8 @@ button,input,select,textarea{font:inherit;color:inherit}
       h+='<div class="rlist">'+items.map(function(x,i){
         var p=byId(x.id); if(!p) return '';
         var cls='ritem st-'+x.s+(x.id===nextId?' next':'');
-        var chip=x.s==='done'?'<span class="chip ok">Selesai</span>':x.s==='skip'?'<span class="chip no">Dilewati</span>':(x.id===nextId?'<span class="chip area">Berikutnya</span>':'');
-        var o='<div class="'+cls+'"><div class="rtop"><span class="rno">'+(i+1)+'</span><div class="rwho">'+(p.area?'<span class="eyebrow">'+esc(p.area)+'</span>':'')+'<b>'+esc(p.nama)+'</b><span class="addr">'+esc(p.alamat)+'</span>'+
+        var chip=x.s==='done'?'<span class="chip ok">Selesai</span>':x.s==='skip'?'<span class="chip no">Dilewati'+(x.alasan?': '+esc(x.alasan):'')+'</span>':(x.id===nextId?'<span class="chip area">Berikutnya</span>':'');
+        var o='<div class="'+cls+'"><div class="rtop"><span class="rno">'+(i+1)+'</span>'+thumbBtn(p)+'<div class="rwho">'+(p.area?'<span class="eyebrow">'+esc(p.area)+'</span>':'')+'<b>'+esc(p.nama)+'</b><span class="addr">'+esc(p.alamat)+'</span>'+
           ((p.tags&&p.tags.length)?'<span class="row">'+p.tags.slice(0,3).map(function(t){ return '<span class="chip ex">'+esc(t)+'</span>'; }).join('')+'</span>':'')+
           (x.s==='todo'&&winText(p)?'<span class="row">'+winChip(p)+'</span>':'')+(chip?'<span class="row">'+chip+'</span>':'')+'</div></div>';
         if(x.s==='todo'){
@@ -1246,6 +1312,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     }
     h+='<div class="grid-actions"><button class="btn" type="button" data-act="rutepick">Tambah dari daftar</button><button class="btn" type="button" data-act="rutesort"'+(items.length>1?'':' disabled')+'>Kelompokkan per area</button><button class="btn full" type="button" data-act="rutesorttime"'+(items.some(function(x){ return x.s==='todo'&&hm((byId(x.id)||{}).sampai)!=null; })?'':' disabled')+'>Urutkan menurut jam tutup</button></div>';
     if(items.length) h+='<button class="btn block" type="button" data-act="ruterekap">Salin rekap rute</button><button class="btn small block" type="button" data-act="ruteclear">Kosongkan rute</button>';
+    h+='<button class="btn small block" type="button" data-act="riwayat">Riwayat antar</button>';
     h+='<button class="btn block" type="button" data-act="close">Tutup</button>';
     return h;
   }
@@ -1278,7 +1345,6 @@ button,input,select,textarea{font:inherit;color:inherit}
     b.disabled=!n; b.textContent=n?'Tambahkan '+n+' alamat':'Pilih alamat dulu';
   }
 
-  /* dikte suara (hanya bila kemampuan dictation tersedia) */
   var dict=null, dictOn=false, dictTarget=null;
   function dictBtn(id){ return dict?'<button class="btn small dikte" type="button" data-act="dikte" data-target="'+id+'" aria-pressed="false">Dikte</button>':''; }
   function paintDict(){
@@ -1312,7 +1378,6 @@ button,input,select,textarea{font:inherit;color:inherit}
     }catch(e){}
   }
 
-  /* ---------- Aksi ---------- */
   var delArmed=null;
   document.addEventListener('click',function(e){
     if(e.target===$('overlay')){ closeSheet(); return; }
@@ -1332,7 +1397,9 @@ button,input,select,textarea{font:inherit;color:inherit}
       var added=rutePush(ids); openSheet(ruteSheet()); toast(added+' alamat ditambahkan ke rute');
     }
     else if(act==='rutedone' && p){ doVisit(p); ruteSetStatus(id,'done'); refreshRute(); toast('Selesai: '+p.nama+(ruteStat().todo===0?'. Semua paket di rute selesai.':'')); }
-    else if(act==='ruteskip' && p){ ruteSetStatus(id,'skip'); refreshRute(); toast('Dilewati: '+p.nama); }
+    else if(act==='ruteskip' && p){ openSheet(skipSheet(id)); }
+    else if(act==='ruteskipgo' && p){ var ri=parseInt(t.getAttribute('data-i'),10), why=(ri>=0&&REASONS[ri])||''; ruteSetStatus(id,'skip',why); openSheet(ruteSheet()); toast('Dilewati: '+p.nama+(why?' ('+why+')':'')); }
+    else if(act==='riwayat'){ openSheet(riwayatSheet()); }
     else if(act==='ruteundo' && p){
       var itx=ruteItems().filter(function(x){ return x.id===id; })[0];
       if(itx && itx.s==='done') p.kunjungan=Math.max(0,(p.kunjungan||1)-1), putPlace(p);
@@ -1467,5 +1534,4 @@ button,input,select,textarea{font:inherit;color:inherit}
   $('sort').value=sortKey;
 })();
 </script>
-</body>
-</html>
+</body></html>
