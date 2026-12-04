@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "target": "es2022", "lib": ["es2022", "dom"], "module": "nodenext", "strict": true, "noEmit": true, "types": ["node"] },
+  "include": ["src/server", "build.mts"]
+}

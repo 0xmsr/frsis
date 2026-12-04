@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "compilerOptions": { "strict": true }, "include": ["src/client/views", "src/client/types.ts"] }
